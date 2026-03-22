@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Search Engine Rank Tracker</title>
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --up-color: #0f9d58;
+            --down-color: #db4437;
+            --neutral-color: #9e9e9e;
+            --bg-color: #f5f5f5;
+            --card-color: #ffffff;
+            --text-color: #202124;
+            --border-color: #dadce0;
+        }
+
+        body {
+            font-family: 'Google Sans', Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--card-color);
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        .search-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.08);
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .search-box button {
+            padding: 0 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-box button:hover {
+            background-color: #0d62c9;
+        }
+        
+        .search-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .search-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-option select {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .ranking-container {
+            margin-top: 30px;
+        }
+        
+        .ranking-header {
+            display: grid;
+            grid-template-columns: 60px 1fr 120px;
+            padding: 12px 16px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #5f6368;
+        }
+        
+        .ranking-item {
+            display: grid;
+            grid-template-columns: 60px 1fr 120px;
+            padding: 16px;
+            background-color: var(--card-color);
+            border-radius: 4px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .ranking-item:hover {
+            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+        }
+        
+        .rank {
+            font-weight: 500;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .website-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .website-title {
+            font-size: 16px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .website-url {
+            font-size: 14px;
+            color: #5f6368;
+        }
+        
+        .website-snippet {
+            font-size: 14px;
+            color: var(--text-color);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+        
+        .change {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            font-weight: 500;
+        }
+        
+        .up {
+            color: var(--up-color);
+        }
+        
+        .down {
+            color: var(--down-color);
+        }
+        
+        .neutral {
+            color: var(--neutral-color);
+        }
+        
+        .change-icon {
+            margin-right: 6px;
+            font-size: 18px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            align-items: center;
+        }
+        
+        .simulate-btn {
+            padding: 10px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .simulate-btn:hover {
+            background-color: #0d62c9;
+        }
+        
+        .refresh-btn {
+            padding: 10px 24px;
+            background-color: #f1f3f4;
+            color: var(--text-color);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .refresh-btn:hover {
+            background-color: #e8eaed;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: #5f6368;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .stat-value {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background-color: #323232;
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .ranking-header, .ranking-item {
+                grid-template-columns: 50px 1fr 80px;
+            }
+            
+            .search-box button {
+                padding: 0 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Advanced Search Rank Tracker</h1>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchQuery" placeholder="Enter search term..." value="best web hosting">
+                <button id="searchBtn">
+                    <span id="searchBtnText">Search</span>
+                    <span id="searchBtnLoader" class="loading" style="display: none;"></span>
+                </button>
+            </div>
+            
+            <div class="search-options">
+                <div class="search-option">
+                    <label for="searchEngine">Search Engine:</label>
+                    <select id="searchEngine">
+                        <option value="google">Google</option>
+                        <option value="bing">Bing</option>
+                        <option value="yahoo">Yahoo</option>
+                    </select>
+                </div>
+                
+                <div class="search-option">
+                    <label for="country">Country:</label>
+                    <select id="country">
+                        <option value="us">United States</option>
+                        <option value="uk">United Kingdom</option>
+                        <option value="ca">Canada</option>
+                        <option value="au">Australia</option>
+                        <option value="in">India</option>
+                    </select>
+                </div>
+                
+                <div class="search-option">
+                    <label for="language">Language:</label>
+                    <select id="language">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="hi">Hindi</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="ranking-container">
+            <div class="ranking-header">
+                <div class="rank">Rank</div>
+                <div class="website-info">Website</div>
+                <div class="change">Change</div>
+            </div>
+            
+            <div id="rankingResults">
+                <!-- Results will be inserted here by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div>
+                <button id="simulateBtn" class="simulate-btn">
+                    <span id="simulateBtnText">Start Tracking</span>
+                    <span id="simulateBtnLoader" class="loading" style="display: none;"></span>
+                </button>
+                <button id="refreshBtn" class="refresh-btn">
+                    <span>Refresh Now</span>
+                </button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <span>Tracked:</span>
+                    <span class="stat-value" id="trackedCount">0</span>
+                </div>
+                <div class="stat">
+                    <span>Up:</span>
+                    <span class="stat-value up" id="upCount">0</span>
+                </div>
+                <div class="stat">
+                    <span>Down:</span>
+                    <span class="stat-value down" id="downCount">0</span>
+                </div>
+                <div class="stat">
+                    <span>Last Update:</span>
+                    <span class="stat-value" id="lastUpdate">Never</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Configuration
+        const config = {
+            apiEndpoint: 'https://serpapi.com/search.json', // Using SERP API as example
+            apiKey: 'demo', // Note: In production, use server-side proxy for real API keys
+            maxResults: 20,
+            defaultSearch: 'best web hosting',
+            defaultEngine: 'google',
+            defaultCountry: 'us',
+            defaultLanguage: 'en',
+            trackingInterval: 300000, // 5 minutes
+            demoMode: true // Set to false for real API calls
+        };
+        
+        // State management
+        const state = {
+            currentRankings: [],
+            previousRankings: [],
+            trackingInterval: null,
+            isTracking: false,
+            lastUpdated: null,
+            history: []
+        };
+        
+        // DOM elements
+        const elements = {
+            searchBtn: document.getElementById('searchBtn'),
+            searchBtnText: document.getElementById('searchBtnText'),
+            searchBtnLoader: document.getElementById('searchBtnLoader'),
+            searchQuery: document.getElementById('searchQuery'),
+            searchEngine: document.getElementById('searchEngine'),
+            country: document.getElementById('country'),
+            language: document.getElementById('language'),
+            rankingResults: document.getElementById('rankingResults'),
+            simulateBtn: document.getElementById('simulateBtn'),
+            simulateBtnText: document.getElementById('simulateBtnText'),
+            simulateBtnLoader: document.getElementById('simulateBtnLoader'),
+            refreshBtn: document.getElementById('refreshBtn'),
+            trackedCount: document.getElementById('trackedCount'),
+            upCount: document.getElementById('upCount'),
+            downCount: document.getElementById('downCount'),
+            lastUpdate: document.getElementById('lastUpdate'),
+            notification: document.getElementById('notification')
+        };
+        
+        // Initialize the application
+        function init() {
+            // Set default values
+            elements.searchQuery.value = config.defaultSearch;
+            elements.searchEngine.value = config.defaultEngine;
+            elements.country.value = config.defaultCountry;
+            elements.language.value = config.defaultLanguage;
+            
+            // Set up event listeners
+            elements.searchBtn.addEventListener('click', performSearch);
+            elements.simulateBtn.addEventListener('click', toggleTracking);
+            elements.refreshBtn.addEventListener('click', refreshResults);
+            
+            // Load initial data
+            if (config.demoMode) {
+                loadDemoData();
+            } else {
+                performSearch();
+            }
+        }
+        
+        // Perform search and get rankings
+        async function performSearch() {
+            const query = elements.searchQuery.value.trim();
+            if (!query) return;
+            
+            showLoading(true);
+            
+            try {
+                let results;
+                
+                if (config.demoMode) {
+                    // Use demo data
+                    results = await fetchDemoData(query);
+                } else {
+                    // Make real API call
+                    results = await fetchSearchResults(query);
+                }
+                
+                // Save previous rankings
+                state.previousRankings = [...state.currentRankings];
+                
+                // Process results
+                state.currentRankings = processResults(results);
+                
+                // Update history
+                state.history.push({
+                    timestamp: new Date(),
+                    query: query,
+                    rankings: [...state.currentRankings]
+                });
+                
+                // Update UI
+                displayRankings();
+                updateStats();
+                showNotification(`Search results for "${query}" loaded successfully`);
+                
+                // If tracking was active, restart it with new query
+                if (state.isTracking) {
+                    startTracking();
+                }
+            } catch (error) {
+                console.error('Error fetching search results:', error);
+                showNotification('Error loading search results. Using demo data instead.', true);
+                loadDemoData();
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Fetch search results from API
+        async function fetchSearchResults(query) {
+            const engine = elements.searchEngine.value;
+            const country = elements.country.value;
+            const language = elements.language.value;
+            
+            const params = new URLSearchParams({
+                q: query,
+                engine: engine,
+                api_key: config.apiKey,
+                gl: country,
+                hl: language,
+                num: config.maxResults
+            });
+            
+            const response = await fetch(`${config.apiEndpoint}?${params.toString()}`);
+            
+            if (!response.ok) {
+                throw new Error(`API request failed with status ${response.status}`);
+            }
+            
+            return await response.json();
+        }
+        
+        // Process API results into our format
+        function processResults(apiResults) {
+            const rankings = [];
+            
+            // Process Google results
+            if (apiResults.organic_results) {
+                apiResults.organic_results.forEach((result, index) => {
+                    rankings.push({
+                        rank: index + 1,
+                        previousRank: null, // Will be set later
+                        title: result.title,
+                        url: result.link,
+                        snippet: result.snippet,
+                        displayUrl: result.display_url || extractDomain(result.link),
+                        favicon: result.favicon || `https://www.google.com/s2/favicons?domain=${extractDomain(result.link)}`
+                    });
+                });
+            }
+            
+            // Set previous ranks by matching URLs
+            if (state.previousRankings.length > 0) {
+                rankings.forEach(item => {
+                    const previousItem = state.previousRankings.find(prev => 
+                        prev.url === item.url || 
+                        normalizeUrl(prev.url) === normalizeUrl(item.url)
+                    );
+                    
+                    if (previousItem) {
+                        item.previousRank = previousItem.rank;
+                    }
+                });
+            }
+            
+            return rankings;
+        }
+        
+        // Display rankings in the UI
+        function displayRankings() {
+            elements.rankingResults.innerHTML = '';
+            
+            if (state.currentRankings.length === 0) {
+                elements.rankingResults.innerHTML = '<div class="ranking-item" style="grid-template-columns: 1fr; text-align: center; padding: 20px;">No results found</div>';
+                return;
+            }
+            
+            state.currentRankings.forEach(item => {
+                const change = calculateChange(item);
+                
+                const rankingItem = document.createElement('div');
+                rankingItem.className = 'ranking-item';
+                
+                rankingItem.innerHTML = `
+                    <div class="rank">${item.rank}</div>
+                    <div class="website-info">
+                        <div class="website-title">
+                            <img src="${item.favicon}" alt="${item.title}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDJBMTAgMTAgMCAwIDAgMiAxMmMwIDQuNDIgMi44OSA4LjE0IDYuODQgOS40NS42My4xNSAxLjIyLS4zNCAxLjIyLS45OCAwLS40OS0uMzYtLjktLjg0LS45OC0zLjA4LS43NC01LjQyLTMuNDItNS40Mi02LjQ5IDAtMy44NyAzLjEzLTcgNy03czcgMy4xMyA3IDdjMCAzLjA3LTIuMzQgNS43NS01LjQyIDYuNDktLjQ4LjA4LS44NC40OS0uODQuOTggMCAuNjQuNTkgMS4xMyAxLjIyLjk4QzE5LjExIDIwLjE0IDIyIDE2LjQyIDIyIDEyQTEwIDEwIDAgMCAwIDEyIDJ6Ii8+PC9zdmc+'">
+                            ${item.title}
+                        </div>
+                        <div class="website-url">${item.displayUrl}</div>
+                        <div class="website-snippet">${item.snippet || 'No description available'}</div>
+                    </div>
+                    <div class="change ${change.class}">
+                        ${change.icon ? `<span class="change-icon">${change.icon}</span>` : ''}
+                        ${change.text}
+                    </div>
+                `;
+                
+                elements.rankingResults.appendChild(rankingItem);
+            });
+        }
+        
+        // Calculate change from previous rank
+        function calculateChange(item) {
+            if (item.previousRank === null) {
+                return { text: 'New', class: 'neutral', icon: '' };
+            }
+            
+            const change = item.previousRank - item.rank;
+            
+            if (change > 0) {
+                return { text: `+${change}`, class: 'up', icon: '↑' };
+            } else if (change < 0) {
+                return { text: `${change}`, class: 'down', icon: '↓' };
+            } else {
+                return { text: 'No change', class: 'neutral', icon: '' };
+            }
+        }
+        
+        // Start tracking rankings
+        function startTracking() {
+            // Clear any existing interval
+            if (state.trackingInterval) {
+                clearInterval(state.trackingInterval);
+            }
+            
+            // Set new interval
+            state.trackingInterval = setInterval(() => {
+                refreshResults();
+            }, config.trackingInterval);
+            
+            state.isTracking = true;
+            elements.simulateBtnText.textContent = 'Stop Tracking';
+            showNotification(`Started tracking rankings every ${config.trackingInterval/60000} minutes`);
+        }
+        
+        // Stop tracking rankings
+        function stopTracking() {
+            if (state.trackingInterval) {
+                clearInterval(state.trackingInterval);
+                state.trackingInterval = null;
+            }
+            
+            state.isTracking = false;
+            elements.simulateBtnText.textContent = 'Start Tracking';
+            showNotification('Stopped tracking rankings');
+        }
+        
+        // Toggle tracking state
+        function toggleTracking() {
+            if (state.isTracking) {
+                stopTracking();
+            } else {
+                startTracking();
+            }
+        }
+        
+        // Refresh results
+        async function refreshResults() {
+            if (state.isTracking) {
+                elements.simulateBtnLoader.style.display = 'inline-block';
+                elements.simulateBtnText.textContent = 'Refreshing...';
+            }
+            
+            await performSearch();
+            
+            if (state.isTracking) {
+                elements.simulateBtnLoader.style.display = 'none';
+                elements.simulateBtnText.textContent = 'Stop Tracking';
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const tracked = state.currentRankings.length;
+            let up = 0;
+            let down = 0;
+            
+            state.currentRankings.forEach(item => {
+                if (item.previousRank !== null) {
+                    const change = item.previousRank - item.rank;
+                    if (change > 0) up++;
+                    if (change < 0) down++;
+                }
+            });
+            
+            elements.trackedCount.textContent = tracked;
+            elements.upCount.textContent = up;
+            elements.downCount.textContent = down;
+            elements.lastUpdate.textContent = formatDate(new Date());
+            
+            state.lastUpdated = new Date();
+        }
+        
+        // Show loading state
+        function showLoading(isLoading) {
+            if (isLoading) {
+                elements.searchBtnText.textContent = 'Searching...';
+                elements.searchBtnLoader.style.display = 'inline-block';
+            } else {
+                elements.searchBtnText.textContent = 'Search';
+                elements.searchBtnLoader.style.display = 'none';
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, isError = false) {
+            const notification = elements.notification;
+            notification.textContent = message;
+            notification.style.backgroundColor = isError ? '#d32f2f' : '#323232';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Helper function to extract domain from URL
+        function extractDomain(url) {
+            try {
+                const domain = new URL(url).hostname.replace('www.', '');
+                return domain;
+            } catch {
+                return url;
+            }
+        }
+        
+        // Helper function to normalize URLs for comparison
+        function normalizeUrl(url) {
+            return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').toLowerCase();
+        }
+        
+        // Helper function to format date
+        function formatDate(date) {
+            return date.toLocaleTimeString() + ' ' + date.toLocaleDateString();
+        }
+        
+        // Demo data functions
+        function loadDemoData() {
+            state.currentRankings = generateDemoRankings(elements.searchQuery.value || config.defaultSearch);
+            displayRankings();
+            updateStats();
+        }
+        
+        async function fetchDemoData(query) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve({
+                        organic_results: generateDemoResults(query)
+                    });
+                }, 800); // Simulate network delay
+            });
+        }
+        
+        function generateDemoResults(query) {
+            const demoWebsites = [
+                { title: `${query} - Top 10 Services Compared`, link: 'https://www.top10hosting.com', snippet: `Compare the best ${query} services with our expert reviews and rankings. Find the perfect solution for your needs.` },
+                { title: `The Best ${query} Services of ${new Date().getFullYear()}`, link: 'https://www.hostingreviews.com', snippet: `Our comprehensive guide to the top ${query} providers based on performance, features, and customer support.` },
+                { title: `${query} | Official Site`, link: 'https://www.bluehost.com', snippet: `Get reliable ${query} with 24/7 support, free domain, and 99.9% uptime guarantee. Start your website today!` },
+                { title: `Affordable ${query} Plans`, link: 'https://www.hostgator.com', snippet: `Get premium ${query} at the lowest prices. Unlimited bandwidth, free SSL, and easy WordPress installation.` },
+                { title: `${query} - Fast & Secure Solutions`, link: 'https://www.siteground.com', snippet: `Premium ${query} with unmatched speed, security, and support. Trusted by over 2 million websites worldwide.` },
+                { title: `${query} for Small Businesses`, link: 'https://www.dreamhost.com', snippet: `Specialized ${query} solutions for small businesses with free email, SSD storage, and expert support.` },
+                { title: `${query} - High Performance Servers`, link: 'https://www.a2hosting.com', snippet: `Turbo-fast ${query} with 20X faster page loads. 99.9% uptime commitment and 24/7/365 support.` },
+                { title: `Managed ${query} Solutions`, link: 'https://www.wpengine.com', snippet: `Premium managed ${query} optimized for WordPress with automatic updates, security, and caching.` },
+                { title: `${query} - Cloud-Based Hosting`, link: 'https://www.cloudways.com', snippet: `Cloud-based ${query} with pay-as-you-go pricing, auto-scaling, and dedicated resources.` },
+                { title: `Green ${query} Provider`, link: 'https://www.greengeeks.com', snippet: `Eco-friendly ${query} powered by renewable energy. 300% green energy match commitment.` }
+            ];
+            
+            // Shuffle some positions to simulate ranking changes
+            if (state.previousRankings.length > 0) {
+                // In a real demo, we'd implement more sophisticated ranking changes
+                const shuffled = [...demoWebsites];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+            
+            return demoWebsites;
+        }
+        
+        function generateDemoRankings(query) {
+            const demoResults = generateDemoResults(query);
+            
+            return demoResults.map((result, index) => ({
+                rank: index + 1,
+                previousRank: null,
+                title: result.title,
+                url: result.link,
+                snippet: result.snippet,
+                displayUrl: extractDomain(result.link),
+                favicon: `https://www.google.com/s2/favicons?domain=${extractDomain(result.link)}`
+            }));
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
